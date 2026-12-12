@@ -1,0 +1,125 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - UC-002 - Cadastrar Funcionário
+
+' Numerar automaticamente as mensagens
+autonumber
+
+' Identificar os participantes
+actor "Administrador" as Admin
+boundary "Frontend React" as Frontend
+control "FastAPI Controller" as API
+control "Authorization Service" as Auth
+control "CreateEmployeeUseCase" as UseCase
+participant "Unit of Work" as UOW
+database "PostgreSQL" as DB
+
+' Iniciar a solicitação
+Admin -> Frontend: Preencher formulário
+
+Frontend -> API: POST /employees
+
+activate API
+
+' Validar identidade e permissões
+API -> Auth: Validar identidade, empresa e permissões
+
+Auth --> API: Resultado da autorização
+
+alt Identidade inválida
+
+    API --> Frontend: HTTP 401 Unauthorized
+    Frontend --> Admin: Solicitar autenticação
+
+else Permissão insuficiente
+
+    API --> Frontend: HTTP 403 Forbidden
+    Frontend --> Admin: Exibir acesso negado
+
+else Usuário autorizado
+
+    ' Executar o caso de uso
+    API -> UseCase: Executar cadastro
+
+    activate UseCase
+
+    ' Iniciar uma transação
+    UseCase -> UOW: Iniciar transação
+
+    UOW -> DB: BEGIN
+
+    ' Consultar identidade e vínculo
+    UseCase -> UOW: Consultar usuário e vínculo
+
+    UOW -> DB: SELECT
+
+    DB --> UOW: Resultado
+
+    UOW --> UseCase: Dados encontrados
+
+    alt Vínculo duplicado
+
+        UseCase -> UOW: Cancelar transação
+
+        UOW -> DB: ROLLBACK
+
+        UseCase --> API: Conflito de cadastro
+
+        API --> Frontend: HTTP 409 Conflict
+
+        Frontend --> Admin: Funcionário já vinculado
+
+    else Cadastro válido
+
+        ' Aplicar as regras de negócio
+        UseCase -> UseCase: Validar dados e papéis
+
+        ' Persistir identidade quando necessário
+        UseCase -> UOW: Salvar usuário e vínculo
+
+        UOW -> DB: INSERT
+
+        ' Registrar a operação na auditoria
+        UseCase -> UOW: Registrar auditoria
+
+        UOW -> DB: INSERT audit_logs
+
+        alt Falha na persistência
+
+            UseCase -> UOW: Cancelar transação
+
+            UOW -> DB: ROLLBACK
+
+            UseCase --> API: Falha interna
+
+            API --> Frontend: HTTP 500
+
+            Frontend --> Admin: Exibir erro
+
+        else Persistência bem-sucedida
+
+            ' Confirmar a transação
+            UseCase -> UOW: Confirmar transação
+
+            UOW -> DB: COMMIT
+
+            DB --> UOW: Transação confirmada
+
+            UseCase --> API: Funcionário cadastrado
+
+            API --> Frontend: HTTP 201 Created
+
+            Frontend --> Admin: Exibir sucesso
+
+        end
+
+    end
+
+    deactivate UseCase
+
+end
+
+deactivate API
+
+@enduml

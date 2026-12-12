@@ -1,0 +1,114 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - UC-015 - Consulta RAG
+
+' Numerar automaticamente as mensagens
+autonumber
+
+' Identificar os participantes
+actor "Funcionário" as User
+boundary "Frontend React" as Frontend
+control "FastAPI" as API
+control "Authorization Service" as Auth
+control "RAG Service" as RAG
+control "Usage Service" as Usage
+participant "Embedding Provider" as Embedding
+database "PostgreSQL + pgvector" as VectorDB
+participant "LLM Provider" as LLM
+control "Response Validator" as Validator
+
+' Receber a pergunta
+User -> Frontend: Enviar pergunta
+
+Frontend -> API: POST /ai/query
+
+' Validar o acesso empresarial
+API -> Auth: Validar identidade e permissões
+
+Auth --> API: Resultado
+
+alt Acesso negado
+
+    API --> Frontend: Erro de autorização
+
+else Acesso autorizado
+
+    API -> RAG: Processar pergunta
+
+    activate RAG
+
+    ' Reservar orçamento para a operação
+    RAG -> Usage: Verificar e reservar consumo
+
+    Usage --> RAG: Resultado
+
+    alt Limite excedido
+
+        RAG --> API: Consumo não autorizado
+
+        API --> Frontend: HTTP 429
+
+    else Consumo autorizado
+
+        ' Gerar embedding da pergunta
+        RAG -> Embedding: Gerar vetor da consulta
+
+        Embedding --> RAG: Vetor e consumo
+
+        ' Recuperar documentos autorizados
+        RAG -> VectorDB: Busca semântica com filtros
+
+        VectorDB --> RAG: Fragmentos autorizados
+
+        alt Contexto insuficiente
+
+            RAG -> Usage: Registrar consumo realizado
+
+            RAG --> API: Informações insuficientes
+
+            API --> Frontend: Resposta sem fundamentação disponível
+
+        else Contexto suficiente
+
+            ' Construir o contexto da solicitação
+            RAG -> RAG: Organizar contexto e instruções
+
+            ' Consultar o modelo de linguagem
+            RAG -> LLM: Pergunta e contexto autorizado
+
+            LLM --> RAG: Resposta e consumo
+
+            ' Validar a resposta recebida
+            RAG -> Validator: Validar estrutura e referências
+
+            Validator --> RAG: Resultado da validação
+
+            ' Contabilizar consumo mesmo se a resposta for inválida
+            RAG -> Usage: Registrar consumo e liberar reserva
+
+            alt Resposta válida
+
+                RAG --> API: Resposta com referências
+
+                API --> Frontend: HTTP 200
+
+                Frontend --> User: Exibir resposta e fontes
+
+            else Resposta inválida
+
+                RAG --> API: Falha de validação
+
+                API --> Frontend: Informar falha
+
+            end
+
+        end
+
+    end
+
+    deactivate RAG
+
+end
+
+@enduml

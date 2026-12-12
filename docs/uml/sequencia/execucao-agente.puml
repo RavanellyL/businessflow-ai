@@ -1,0 +1,223 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - UC-019 - Execução de Agentes
+
+' Numerar automaticamente as mensagens
+autonumber
+
+' Identificar os participantes
+actor "Solicitante" as User
+actor "Gestor Autorizado" as Manager
+boundary "Frontend React" as Frontend
+control "FastAPI" as API
+participant "Fila de Tarefas" as Queue
+control "LangGraph Orchestrator" as Orchestrator
+participant "Agentes Especializados" as Agents
+control "Supervisor Agent" as Supervisor
+control "Policy Service" as Policy
+control "Approval Service" as Approval
+participant "Tool Executor" as Tool
+participant "Sistema Externo" as External
+database "PostgreSQL" as DB
+
+' Receber a tarefa solicitada
+User -> Frontend: Solicitar execução
+
+Frontend -> API: POST /agents/executions
+
+' Validar permissões e limites
+API -> Policy: Validar identidade, empresa e consumo
+
+Policy --> API: Resultado
+
+alt Execução não autorizada
+
+    API --> Frontend: Informar acesso negado ou limite
+
+else Execução autorizada
+
+    ' Registrar a execução inicial
+    API -> DB: Criar execução PENDING
+
+    ' Agendar processamento assíncrono
+    API -> Queue: Agendar execução
+
+    Queue --> API: Tarefa aceita
+
+    API --> Frontend: HTTP 202 + execution_id
+
+    Frontend --> User: Exibir execução pendente
+
+    ' Iniciar o processamento
+    Queue ->> Orchestrator: Entregar tarefa
+
+    Orchestrator -> DB: Atualizar estado RUNNING
+
+    ' Planejar e delegar atividades
+    Orchestrator -> Orchestrator: Planejar tarefa
+
+    loop Etapas dentro dos limites autorizados
+
+        Orchestrator -> Policy: Validar etapa e permissões
+
+        Policy --> Orchestrator: Resultado
+
+        alt Etapa autorizada
+
+            Orchestrator -> Agents: Delegar tarefa
+
+            Agents --> Orchestrator: Resultado ou ação proposta
+
+        else Etapa não autorizada
+
+            Orchestrator -> DB: Registrar falha
+
+            break Interromper execução
+
+                Orchestrator -> DB: Atualizar estado FAILED
+
+            end
+
+        end
+
+    end
+
+    ' Avaliar os resultados
+    Orchestrator -> Supervisor: Avaliar resultado
+
+    Supervisor --> Orchestrator: Avaliação
+
+    ' Validar a operação proposta
+    Orchestrator -> Policy: Verificar ação e criticidade
+
+    Policy --> Orchestrator: Resultado
+
+    alt Operação proibida
+
+        Orchestrator -> DB: Atualizar estado FAILED
+
+    else Operação permitida sem aprovação
+
+        Orchestrator -> Tool: Executar ferramenta autorizada
+
+        Tool -> External: Realizar operação
+
+        External --> Tool: Resultado
+
+        Tool --> Orchestrator: Resultado
+
+        Orchestrator -> DB: Registrar resultado e estado final
+
+    else Operação exige aprovação humana
+
+        ' Criar solicitação de aprovação
+        Orchestrator -> Approval: Criar solicitação
+
+        Approval -> DB: Registrar aprovação pendente
+
+        Orchestrator -> DB: Persistir estado WAITING_APPROVAL
+
+        note over Orchestrator
+            Persistir checkpoint.
+            Pausar a execução.
+            Liberar recursos de processamento.
+        end note
+
+        ' Consultar a solicitação pendente
+        Manager -> Frontend: Consultar aprovação
+
+        Frontend -> API: Consultar solicitação
+
+        API -> Approval: Buscar solicitação autorizada
+
+        Approval --> API: Dados da operação
+
+        API --> Frontend: Exibir detalhes
+
+        ' Receber a decisão humana
+        Manager -> Frontend: Aprovar ou rejeitar
+
+        Frontend -> API: Registrar decisão
+
+        API -> Approval: Validar e registrar decisão
+
+        Approval -> DB: Persistir decisão
+
+        Approval --> API: Decisão registrada
+
+        API -> Queue: Agendar retomada
+
+        API --> Frontend: HTTP 202
+
+        Queue ->> Orchestrator: Retomar execução
+
+        alt Aprovação válida
+
+            ' Revalidar permissões antes da execução
+            Orchestrator -> Policy: Revalidar ação e limites
+
+            Policy --> Orchestrator: Resultado
+
+            alt Operação continua autorizada
+
+                Orchestrator -> DB: Atualizar estado RUNNING
+
+                Orchestrator -> Tool: Executar operação aprovada
+
+                Tool -> External: Realizar operação
+
+                External --> Tool: Resultado
+
+                Tool --> Orchestrator: Resultado
+
+                Orchestrator -> DB: Registrar resultado e estado final
+
+            else Operação não autorizada
+
+                Orchestrator -> DB: Atualizar estado FAILED
+
+            end
+
+        else Operação rejeitada
+
+            Orchestrator -> DB: Atualizar estado REJECTED
+
+        else Aprovação inválida ou expirada
+
+            Orchestrator -> DB: Registrar falha de aprovação
+
+            Orchestrator -> DB: Atualizar estado FAILED
+
+        end
+
+    end
+
+    ' Consultar o resultado da execução
+    User -> Frontend: Consultar execução
+
+    Frontend -> API: GET /agents/executions/{id}
+
+    API -> Policy: Validar acesso à execução
+
+    Policy --> API: Resultado
+
+    alt Consulta autorizada
+
+        API -> DB: Consultar execução da empresa
+
+        DB --> API: Estado e resultado
+
+        API --> Frontend: Dados da execução
+
+        Frontend --> User: Exibir resultado
+
+    else Consulta não autorizada
+
+        API --> Frontend: Acesso negado
+
+    end
+
+end
+
+@enduml
