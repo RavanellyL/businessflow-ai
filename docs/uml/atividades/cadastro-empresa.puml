@@ -1,0 +1,94 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - UC-001 - Cadastro de Empresa
+
+' Definir a raia do proprietário
+|Proprietário Empresarial|
+
+' Iniciar o processo
+start
+
+' Solicitar os dados empresariais
+:Informar dados da empresa;
+
+:Solicitar cadastro;
+
+' Transferir a responsabilidade ao backend
+|Backend|
+
+' Validar a solicitação recebida
+:Validar identidade do solicitante;
+
+:Validar dados empresariais;
+
+' Verificar se os dados são válidos
+if (Solicitação válida?) then (Sim)
+
+    ' Iniciar uma transação
+    :Iniciar transação;
+
+    ' Criar a estrutura empresarial
+    :Gerar identificador da empresa;
+
+    :Cadastrar empresa;
+
+    :Criar papéis e permissões iniciais;
+
+    :Criar vínculo administrativo;
+
+    :Configurar limites iniciais;
+
+    :Registrar auditoria;
+
+    ' Verificar o resultado da persistência
+    if (Persistência bem-sucedida?) then (Sim)
+
+        :Confirmar transação;
+
+        if (Confirmação bem-sucedida?) then (Sim)
+
+            |Proprietário Empresarial|
+
+            :Receber confirmação do cadastro;
+
+        else (Não)
+
+            |Backend|
+
+            :Tratar falha de confirmação;
+
+            :Verificar resultado da transação;
+
+            |Proprietário Empresarial|
+
+            :Receber status da operação;
+
+        endif
+
+    else (Não)
+
+        |Backend|
+
+        :Cancelar transação;
+
+        :Registrar falha operacional;
+
+        |Proprietário Empresarial|
+
+        :Receber mensagem de erro;
+
+    endif
+
+else (Não)
+
+    |Proprietário Empresarial|
+
+    :Receber mensagem de validação;
+
+endif
+
+' Encerrar o processo
+stop
+
+@enduml

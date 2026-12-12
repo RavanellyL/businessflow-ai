@@ -1,0 +1,165 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - UC-014 - Processamento de Documentos
+
+' Identificar a raia do usuário
+|Usuário Empresarial|
+
+start
+
+' Solicitar o envio de um documento
+:Selecionar documento;
+
+:Solicitar upload;
+
+' Validar a solicitação
+|Backend|
+
+:Validar identidade e permissões;
+
+:Validar contexto empresarial;
+
+:Validar formato e tamanho;
+
+if (Upload autorizado?) then (Sim)
+
+    ' Armazenar o documento original
+    :Armazenar documento;
+
+    :Registrar metadados;
+
+    :Definir status PENDING;
+
+    ' Registrar o trabalho para processamento
+    :Registrar tarefa de processamento;
+
+    if (Tarefa registrada?) then (Sim)
+
+        :Retornar identificador do documento;
+
+    else (Não)
+
+        :Registrar falha;
+
+        :Impedir disponibilização do documento;
+
+        stop
+
+    endif
+
+    ' Iniciar o processamento em segundo plano
+    |Worker de Processamento|
+
+    :Receber tarefa;
+
+    :Validar empresa e documento;
+
+    :Definir status PROCESSING;
+
+    ' Executar verificações independentes
+    fork
+
+        :Verificar segurança do arquivo;
+
+    fork again
+
+        :Validar metadados e políticas;
+
+    end fork
+
+    if (Documento permitido?) then (Sim)
+
+        ' Extrair o conteúdo
+        :Extrair conteúdo textual;
+
+        if (Extração bem-sucedida?) then (Sim)
+
+            :Normalizar conteúdo;
+
+            :Dividir conteúdo em fragmentos;
+
+            :Associar metadados empresariais;
+
+            ' Verificar os limites de consumo
+            :Verificar e reservar consumo;
+
+            if (Consumo autorizado?) then (Sim)
+
+                ' Gerar embeddings dos fragmentos
+                |Provedor de Embeddings|
+
+                :Processar fragmentos em lotes;
+
+                :Retornar vetores e consumo;
+
+                |Worker de Processamento|
+
+                :Registrar consumo e liberar reserva;
+
+                if (Embeddings válidos?) then (Sim)
+
+                    ' Armazenar dados vetoriais
+                    |Banco Vetorial|
+
+                    :Persistir fragmentos e vetores;
+
+                    |Worker de Processamento|
+
+                    if (Persistência confirmada?) then (Sim)
+
+                        :Definir status READY;
+
+                        :Registrar processamento concluído;
+
+                    else (Não)
+
+                        :Definir status FAILED;
+
+                        :Registrar falha de persistência;
+
+                    endif
+
+                else (Não)
+
+                    :Definir status FAILED;
+
+                    :Registrar falha de embeddings;
+
+                endif
+
+            else (Não)
+
+                :Definir status FAILED;
+
+                :Registrar limite de consumo;
+
+            endif
+
+        else (Não)
+
+            :Definir status FAILED;
+
+            :Registrar falha de extração;
+
+        endif
+
+    else (Não)
+
+        :Definir status FAILED;
+
+        :Registrar documento não permitido;
+
+    endif
+
+else (Não)
+
+    |Usuário Empresarial|
+
+    :Receber mensagem de erro;
+
+endif
+
+stop
+
+@enduml

@@ -1,0 +1,210 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - UC-020 - Automação Empresarial
+
+' Identificar a responsabilidade do gestor
+|Gestor Empresarial|
+
+start
+
+:Solicitar análise de propostas comerciais;
+
+' Validar a execução solicitada
+|Backend|
+
+:Validar identidade e empresa;
+
+:Validar permissões;
+
+:Verificar e reservar consumo;
+
+if (Execução autorizada?) then (Sim)
+
+    :Registrar execução PENDING;
+
+    :Agendar processamento;
+
+    ' Iniciar a orquestração
+    |Agente Orquestrador|
+
+    :Definir estado RUNNING;
+
+    :Interpretar objetivo;
+
+    :Planejar atividades;
+
+    :Selecionar agentes autorizados;
+
+    ' Preparar os dados necessários
+    |Agente Documental|
+
+    :Recuperar propostas autorizadas;
+
+    :Extrair informações relevantes;
+
+    if (Documentos suficientes?) then (Sim)
+
+        ' Executar análises independentes
+        fork
+
+            |Agente Comercial|
+
+            :Analisar condições comerciais;
+
+            :Identificar vantagens e riscos;
+
+        fork again
+
+            |Agente Analítico|
+
+            :Comparar valores;
+
+            :Calcular indicadores;
+
+        end fork
+
+        ' Consolidar os resultados
+        |Agente Supervisor|
+
+        :Consolidar análises;
+
+        :Avaliar consistência;
+
+        :Verificar referências documentais;
+
+        if (Resultado aceitável?) then (Sim)
+
+            |Backend|
+
+            :Validar ação proposta;
+
+            :Verificar permissões e limites;
+
+            if (Operação permitida?) then (Sim)
+
+                ' Criar a solicitação de aprovação
+                :Registrar solicitação de aprovação;
+
+                :Persistir checkpoint;
+
+                :Definir estado WAITING_APPROVAL;
+
+                ' Pausar sem manter o worker ocupado
+                |Gestor Empresarial|
+
+                :Consultar recomendação;
+
+                :Analisar operação pretendida;
+
+                if (Decisão humana?) then (Aprovar)
+
+                    |Backend|
+
+                    :Validar e registrar aprovação;
+
+                    :Retomar execução;
+
+                    :Revalidar permissões e limites;
+
+                    :Verificar validade da aprovação;
+
+                    if (Execução continua autorizada?) then (Sim)
+
+                        :Definir estado RUNNING;
+
+                        ' Executar a operação externa
+                        |Ferramenta de Integração|
+
+                        :Enviar recomendação autorizada;
+
+                        |Backend|
+
+                        if (Envio confirmado?) then (Sim)
+
+                            :Definir estado COMPLETED;
+
+                        else (Não)
+
+                            :Tratar falha ou resultado incerto;
+
+                            :Definir estado FAILED;
+
+                        endif
+
+                    else (Não)
+
+                        :Definir estado FAILED;
+
+                    endif
+
+                elseif (Decisão humana?) then (Rejeitar)
+
+                    |Backend|
+
+                    :Registrar rejeição;
+
+                    :Bloquear operação;
+
+                    :Definir estado REJECTED;
+
+                else (Expirada ou cancelada)
+
+                    |Backend|
+
+                    :Registrar encerramento;
+
+                    :Definir estado final correspondente;
+
+                endif
+
+            else (Não)
+
+                :Definir estado FAILED;
+
+            endif
+
+        else (Não)
+
+            |Backend|
+
+            :Registrar falha de avaliação;
+
+            :Definir estado FAILED;
+
+        endif
+
+    else (Não)
+
+        |Backend|
+
+        :Registrar informações insuficientes;
+
+        :Definir estado FAILED;
+
+    endif
+
+    ' Finalizar a execução
+    |Backend|
+
+    :Contabilizar consumo realizado;
+
+    :Liberar reservas restantes;
+
+    :Registrar resultado e auditoria;
+
+    |Gestor Empresarial|
+
+    :Consultar resultado final;
+
+else (Não)
+
+    |Gestor Empresarial|
+
+    :Receber mensagem de bloqueio;
+
+endif
+
+stop
+
+@enduml
