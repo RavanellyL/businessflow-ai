@@ -1,0 +1,48 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - Plataforma Empresarial
+
+' Definir a orientação do diagrama
+left to right direction
+
+' Identificar os atores do sistema
+actor "Proprietário Empresarial" as Proprietario
+actor "Administrador Empresarial" as Administrador
+actor "Gestor Empresarial" as Gestor
+actor "Funcionário" as Funcionario
+
+' Definir os limites do sistema
+rectangle "BusinessFlow AI" {
+
+    ' Identificar os casos de uso
+    usecase "UC-001\nCadastrar empresa" as UC001
+    usecase "UC-002\nCadastrar funcionário" as UC002
+    usecase "UC-003\nAutenticar usuário" as UC003
+    usecase "UC-007\nGerenciar permissões" as UC007
+    usecase "UC-008\nDesativar funcionário" as UC008
+    usecase "UC-009\nConsultar dashboard" as UC009
+    usecase "UC-010\nConsultar atividades" as UC010
+
+}
+
+' Relacionar o proprietário aos casos de uso
+Proprietario -- UC001
+Proprietario -- UC003
+Proprietario -- UC009
+
+' Relacionar o administrador aos casos de uso
+Administrador -- UC002
+Administrador -- UC003
+Administrador -- UC007
+Administrador -- UC008
+Administrador -- UC010
+
+' Relacionar o gestor aos casos de uso
+Gestor -- UC003
+Gestor -- UC009
+
+' Relacionar o funcionário aos casos de uso
+Funcionario -- UC003
+
+@enduml
