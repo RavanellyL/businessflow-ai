@@ -1,0 +1,127 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - Classes da Plataforma Empresarial
+
+' Ocultar os ícones de visibilidade do PlantUML
+skinparam classAttributeIconSize 0
+
+' Definir os estados possíveis de uma empresa
+enum CompanyStatus {
+    ACTIVE
+    SUSPENDED
+    INACTIVE
+}
+
+' Definir os estados possíveis de um usuário
+enum UserStatus {
+    ACTIVE
+    INACTIVE
+}
+
+' Definir os estados do vínculo empresarial
+enum MembershipStatus {
+    PENDING
+    ACTIVE
+    INACTIVE
+}
+
+' Representar uma empresa cliente da plataforma
+class Company {
+
+    - id: UUID
+    - name: String
+    - status: CompanyStatus
+    - created_at: DateTime
+    - updated_at: DateTime
+
+    + activate(): void
+    + suspend(): void
+    + deactivate(): void
+    + is_active(): Boolean
+}
+
+' Representar a identidade de um usuário
+class User {
+
+    - id: UUID
+    - name: String
+    - email: String
+    - password_hash: String
+    - status: UserStatus
+    - created_at: DateTime
+
+    + activate(): void
+    + deactivate(): void
+    + is_active(): Boolean
+}
+
+' Representar o vínculo entre usuário e empresa
+class Membership {
+
+    - id: UUID
+    - company_id: UUID
+    - user_id: UUID
+    - status: MembershipStatus
+    - created_at: DateTime
+
+    + activate(): void
+    + deactivate(): void
+    + is_active(): Boolean
+    + assign_role(role: Role): void
+    + remove_role(role: Role): void
+}
+
+' Representar um papel empresarial
+class Role {
+
+    - id: UUID
+    - company_id: UUID
+    - name: String
+    - description: String
+
+    + add_permission(permission: Permission): void
+    + remove_permission(permission: Permission): void
+}
+
+' Representar uma permissão do sistema
+class Permission {
+
+    - id: UUID
+    - code: String
+    - description: String
+}
+
+' Relacionar empresas aos vínculos empresariais
+Company "1" -- "1..*" Membership : possui
+
+' Relacionar usuários aos vínculos empresariais
+User "1" -- "0..*" Membership : participa
+
+' Relacionar empresas aos papéis empresariais
+Company "1" -- "1..*" Role : define
+
+' Relacionar vínculos empresariais aos papéis
+Membership "0..*" -- "0..*" Role : recebe
+
+' Relacionar papéis às permissões
+Role "0..*" -- "0..*" Permission : concede
+
+' Relacionar classes aos seus estados
+Company ..> CompanyStatus
+User ..> UserStatus
+Membership ..> MembershipStatus
+
+' Documentar a restrição de isolamento empresarial
+note bottom of Membership
+    Os papéis atribuídos devem pertencer
+    à mesma empresa do vínculo.
+end note
+
+' Documentar a regra do administrador obrigatório
+note bottom of Company
+    Cada empresa deve possuir
+    pelo menos um administrador ativo.
+end note
+
+@enduml
