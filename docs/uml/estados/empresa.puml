@@ -1,0 +1,49 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - Estados da Empresa
+
+' Declarar os estados possíveis
+state ACTIVE
+state SUSPENDED
+state INACTIVE
+
+' Definir o estado inicial após o cadastro
+[*] --> ACTIVE : cadastro concluído
+
+' Suspender uma empresa ativa
+ACTIVE --> SUSPENDED : suspender\n[administrador autorizado]
+
+' Reativar uma empresa suspensa
+SUSPENDED --> ACTIVE : reativar\n[restrições resolvidas e administrador autorizado]
+
+' Desativar uma empresa ativa
+ACTIVE --> INACTIVE : desativar\n[administrador autorizado]
+
+' Desativar uma empresa suspensa
+SUSPENDED --> INACTIVE : desativar\n[administrador autorizado]
+
+' Documentar as responsabilidades dos estados
+ACTIVE : Operações empresariais permitidas
+ACTIVE : Acesso condicionado às permissões
+
+SUSPENDED : Bloquear novas operações empresariais
+SUSPENDED : Preservar dados existentes
+
+INACTIVE : Bloquear operações empresariais
+INACTIVE : Aplicar políticas de retenção
+
+' Documentar as regras de negócio
+note right of SUSPENDED
+    RN-005:
+    Empresas suspensas não podem
+    iniciar novas operações empresariais.
+end note
+
+note right of INACTIVE
+    RN-006:
+    A desativação deve respeitar
+    as políticas de retenção.
+end note
+
+@enduml

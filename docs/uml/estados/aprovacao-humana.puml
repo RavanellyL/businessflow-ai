@@ -1,0 +1,71 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - Estados da Aprovação Humana
+
+' Declarar os estados possíveis
+state PENDING
+state APPROVED
+state REJECTED
+state EXPIRED
+state CANCELLED
+state CONSUMED
+
+' Registrar uma solicitação de aprovação
+[*] --> PENDING : solicitação criada
+
+' Aprovar uma operação
+PENDING --> APPROVED : aprovar\n[aprovador autorizado e prazo válido]
+
+' Rejeitar uma operação
+PENDING --> REJECTED : rejeitar\n[aprovador autorizado]
+
+' Expirar uma solicitação pendente
+PENDING --> EXPIRED : prazo encerrado
+
+' Cancelar uma solicitação
+PENDING --> CANCELLED : cancelar
+
+' Consumir a aprovação para uma operação específica
+APPROVED --> CONSUMED : autorizar execução\n[operação inalterada e autorização válida]
+
+' Expirar uma aprovação ainda não utilizada
+APPROVED --> EXPIRED : prazo encerrado
+
+' Revogar uma aprovação ainda não utilizada
+APPROVED --> CANCELLED : revogar ou invalidar
+
+' Descrever as responsabilidades
+PENDING : Aguardar decisão humana
+
+APPROVED : Permitir utilização autorizada
+
+REJECTED : Bloquear operação
+
+EXPIRED : Invalidar autorização
+
+CANCELLED : Impedir utilização
+
+CONSUMED : Impedir reutilização independente
+
+' Representar estados terminais
+REJECTED --> [*]
+EXPIRED --> [*]
+CANCELLED --> [*]
+CONSUMED --> [*]
+
+' Documentar a necessidade de nova aprovação
+note right of APPROVED
+    RN-055:
+    Alterações relevantes na operação
+    exigem uma nova aprovação.
+end note
+
+' Documentar a proteção contra reutilização
+note right of CONSUMED
+    A aprovação está vinculada
+    a uma operação específica.
+    Não autoriza outras operações.
+end note
+
+@enduml

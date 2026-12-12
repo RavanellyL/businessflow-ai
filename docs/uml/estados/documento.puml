@@ -1,0 +1,65 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - Estados do Documento
+
+' Declarar os estados documentais
+state PENDING
+state PROCESSING
+state READY
+state FAILED
+state DELETED
+
+' Registrar o documento recebido
+[*] --> PENDING : upload registrado
+
+' Iniciar o processamento
+PENDING --> PROCESSING : iniciar processamento\n[documento autorizado]
+
+' Finalizar o processamento com sucesso
+PROCESSING --> READY : processamento concluído\n[fragmentos e vetores persistidos]
+
+' Registrar falhas de processamento
+PROCESSING --> FAILED : falha de processamento
+
+' Registrar falhas antes do processamento
+PENDING --> FAILED : falha no agendamento
+
+' Permitir uma nova tentativa autorizada
+FAILED --> PENDING : solicitar nova tentativa\n[documento permitido]
+
+' Permitir a exclusão autorizada
+PENDING --> DELETED : excluir
+PROCESSING --> DELETED : excluir
+READY --> DELETED : excluir
+FAILED --> DELETED : excluir
+
+' Descrever as responsabilidades
+PENDING : Aguardar processamento
+
+PROCESSING : Extrair conteúdo
+PROCESSING : Gerar fragmentos
+PROCESSING : Gerar embeddings
+
+READY : Permitir recuperação autorizada
+
+FAILED : Registrar motivo da falha
+
+DELETED : Bloquear novas consultas
+DELETED : Aplicar política de retenção
+
+' Documentar a regra de disponibilidade
+note right of READY
+    RN-023:
+    Somente documentos processados
+    com sucesso podem participar do RAG.
+end note
+
+' Documentar a regra de exclusão
+note right of DELETED
+    RN-024:
+    Documentos excluídos não podem
+    participar de novas consultas.
+end note
+
+@enduml

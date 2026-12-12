@@ -1,0 +1,87 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - Estados da Execução de Agentes
+
+' Declarar os estados possíveis
+state PENDING
+state RUNNING
+state WAITING_APPROVAL
+state COMPLETED
+state FAILED
+state CANCELLED
+state REJECTED
+
+' Registrar uma execução autorizada
+[*] --> PENDING : execução registrada
+
+' Iniciar a execução
+PENDING --> RUNNING : iniciar\n[permissões e limites válidos]
+
+' Registrar falha antes do início
+PENDING --> FAILED : falha no agendamento
+
+' Pausar para aprovação humana
+RUNNING --> WAITING_APPROVAL : solicitar aprovação\n/ persistir checkpoint
+
+' Retomar após aprovação válida
+WAITING_APPROVAL --> RUNNING : retomar\n[aprovação válida e operação autorizada]
+
+' Finalizar a execução com sucesso
+RUNNING --> COMPLETED : concluir\n[resultado validado]
+
+' Registrar falhas
+RUNNING --> FAILED : falha de execução
+
+WAITING_APPROVAL --> FAILED : aprovação expirada\nou operação não autorizada
+
+' Permitir cancelamentos autorizados
+PENDING --> CANCELLED : cancelar
+
+RUNNING --> CANCELLED : cancelar\n[interrupção segura confirmada]
+
+WAITING_APPROVAL --> CANCELLED : cancelar
+
+' Registrar rejeição humana
+WAITING_APPROVAL --> REJECTED : rejeitar operação
+
+' Descrever o comportamento dos estados
+PENDING : Aguardar processamento
+
+RUNNING : Executar etapas autorizadas
+RUNNING : Persistir progresso
+RUNNING : Monitorar limites
+
+WAITING_APPROVAL : Preservar checkpoint
+WAITING_APPROVAL : Aguardar decisão humana
+WAITING_APPROVAL : Liberar worker
+
+COMPLETED : Preservar resultado final
+
+FAILED : Registrar motivo da falha
+
+CANCELLED : Impedir novas operações
+
+REJECTED : Bloquear operação rejeitada
+
+' Representar os estados terminais
+COMPLETED --> [*]
+FAILED --> [*]
+CANCELLED --> [*]
+REJECTED --> [*]
+
+' Documentar a política de novas tentativas
+note right of FAILED
+    Uma nova tentativa deve possuir
+    um novo identificador de execução
+    vinculado à execução anterior.
+end note
+
+' Documentar a aprovação humana
+note right of WAITING_APPROVAL
+    RN-044 e RN-052:
+    Operações críticas exigem
+    aprovação humana válida.
+end note
+
+@enduml
