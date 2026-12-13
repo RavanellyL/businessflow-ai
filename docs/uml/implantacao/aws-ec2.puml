@@ -1,0 +1,165 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - Primeira Implantação AWS EC2
+
+' Representar os usuários
+actor "Usuário Empresarial" as User
+
+node "Navegador Web" as Browser
+
+' Representar o serviço DNS
+cloud "Amazon Route 53" as DNS
+
+' Representar a infraestrutura AWS
+cloud "AWS Cloud" {
+
+    node "Virtual Private Cloud - VPC" as VPC {
+
+        node "Public Subnet" as Subnet {
+
+            ' Representar a máquina virtual
+            node "Amazon EC2 - Linux" as EC2 {
+
+                ' Representar o proxy reverso
+                node "Nginx Reverse Proxy" as Nginx {
+
+                    artifact "Certificado TLS" as TLS
+
+                }
+
+                ' Representar os containers
+                node "Docker Compose" as Docker {
+
+                    node "Frontend Container" as Frontend {
+
+                        artifact "React Production Build"
+
+                    }
+
+                    node "Backend Container" as Backend {
+
+                        artifact "FastAPI Application"
+
+                    }
+
+                    node "Document Worker" as DocWorker
+
+                    node "Agent Worker" as AgentWorker
+
+                    database "PostgreSQL + pgvector" as DB
+
+                    queue "Local Queue Service" as Queue
+
+                }
+
+            }
+
+            ' Representar as regras de rede
+            component "EC2 Security Group" as SG
+
+        }
+
+    }
+
+    ' Representar o armazenamento persistente
+    storage "Amazon EBS" as EBS
+
+    ' Representar os serviços operacionais
+    component "Amazon CloudWatch" as CloudWatch
+
+    component "AWS Systems Manager" as SSM
+
+    component "AWS Secrets Manager" as Secrets
+
+}
+
+' Representar os sistemas externos
+cloud "External Services" {
+
+    node "LLM Providers" as LLM
+
+    node "Embedding Providers" as Embeddings
+
+    node "Enterprise APIs" as ExternalAPI
+
+    node "MCP Servers" as MCP
+
+}
+
+' Representar o acesso do usuário
+User --> Browser
+
+Browser ..> DNS : Resolver domínio
+
+Browser --> Nginx : HTTPS 443
+
+' Representar o roteamento das requisições
+Nginx --> Frontend : HTTP interno
+
+Nginx --> Backend : REST / WebSocket
+
+' Representar a comunicação dos containers
+Backend --> DB : TCP 5432 interno
+
+Backend --> Queue : Publicar tarefas
+
+DocWorker --> Queue : Consumir tarefas
+
+AgentWorker --> Queue : Consumir tarefas
+
+DocWorker --> DB
+
+AgentWorker --> DB
+
+' Representar o armazenamento
+DB --> EBS : Persistência
+
+DocWorker --> EBS : Arquivos
+
+' Representar a comunicação externa
+Backend --> LLM : HTTPS
+
+DocWorker --> Embeddings : HTTPS
+
+AgentWorker --> LLM : HTTPS
+
+AgentWorker --> ExternalAPI : HTTPS
+
+AgentWorker --> MCP : MCP
+
+' Representar os controles operacionais
+SG ..> EC2 : Restringir tráfego
+
+EC2 --> CloudWatch : Logs e métricas
+
+EC2 --> Secrets : Obter segredos autorizados
+
+EC2 --> SSM : Gerenciamento remoto
+
+' Documentar as regras de segurança
+note right of SG
+
+    Permitir HTTPS 443.
+
+    HTTP 80 somente quando necessário
+    para redirecionamento ou certificados.
+
+    Não expor PostgreSQL publicamente.
+
+    Preferir administração via SSM.
+
+end note
+
+' Documentar as limitações iniciais
+note bottom of EC2
+
+    Implantação inicial de baixo custo.
+
+    Possui ponto único de falha.
+
+    Não representa alta disponibilidade.
+
+end note
+
+@enduml

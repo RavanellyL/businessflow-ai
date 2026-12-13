@@ -1,0 +1,134 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - Desenvolvimento Local
+
+' Representar o computador do desenvolvedor
+node "Computador Windows 11" as Computer {
+
+    ' Representar as ferramentas de desenvolvimento
+    artifact "VS Code" as VSCode
+
+    artifact "PowerShell" as Terminal
+
+    artifact "Git" as Git
+
+    node "Navegador Web" as Browser
+
+    ' Representar o ambiente Docker
+    node "Docker Desktop" as Docker {
+
+        node "Docker Compose Network" as Network {
+
+            ' Representar o frontend
+            node "Frontend Container" as Frontend {
+
+                artifact "React + TypeScript + Vite" as React
+
+            }
+
+            ' Representar o backend
+            node "Backend Container" as Backend {
+
+                artifact "FastAPI + Python" as API
+
+            }
+
+            ' Representar o processamento documental
+            node "Document Worker Container" as DocWorker {
+
+                artifact "Document Processing" as DocProcessing
+
+            }
+
+            ' Representar o processamento dos agentes
+            node "Agent Worker Container" as AgentWorker {
+
+                artifact "LangGraph Runtime" as Agents
+
+            }
+
+            ' Representar o banco de dados
+            database "PostgreSQL + pgvector" as DB
+
+            ' Representar os serviços locais
+            node "Local Storage Adapter" as Storage
+
+            queue "Local Queue Adapter" as Queue
+
+        }
+
+        ' Representar os volumes persistentes
+        storage "Docker Volumes" as Volumes
+
+    }
+
+}
+
+' Representar os serviços externos
+cloud "External AI Providers" {
+
+    node "OpenAI API" as OpenAI
+
+    node "Anthropic API" as Anthropic
+
+    node "Google API" as Google
+
+}
+
+' Representar o ambiente de versionamento remoto
+cloud "GitHub" as GitHub
+
+' Conectar as ferramentas ao ambiente
+VSCode ..> Docker : Desenvolvimento
+
+Terminal ..> Docker : Docker Compose
+
+Git --> GitHub : Versionamento remoto
+
+' Representar o acesso do navegador
+Browser --> Frontend : HTTP / localhost:5173
+
+Browser --> Backend : HTTP / localhost:8000
+
+' Representar a comunicação interna
+Frontend ..> Backend : Contrato REST API
+
+Backend --> DB : TCP 5432
+
+Backend --> Storage : Armazenamento
+
+Backend --> Queue : Publicar tarefas
+
+' Representar o processamento assíncrono
+DocWorker --> Queue : Consumir tarefas
+
+DocWorker --> Storage : Ler documentos
+
+DocWorker --> DB : Persistir fragmentos
+
+AgentWorker --> Queue : Consumir tarefas
+
+AgentWorker --> DB : Persistir estado
+
+' Representar a persistência local
+DB --> Volumes
+
+Storage --> Volumes
+
+' Representar a comunicação com os provedores
+Backend --> OpenAI : HTTPS
+
+Backend --> Anthropic : HTTPS
+
+Backend --> Google : HTTPS
+
+DocWorker --> OpenAI : Embeddings / HTTPS
+
+AgentWorker --> OpenAI : LLM / HTTPS
+
+AgentWorker --> Anthropic : LLM / HTTPS
+
+AgentWorker --> Google : LLM / HTTPS
+
+@enduml

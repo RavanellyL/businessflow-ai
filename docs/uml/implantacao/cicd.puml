@@ -1,0 +1,210 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - DevOps e CI/CD
+
+left to right direction
+
+' Representar o ambiente do desenvolvedor
+node "Developer Workstation" {
+
+    artifact "Source Code" as Code
+
+    artifact "Terraform Files" as IaC
+
+    artifact "Dockerfiles" as Dockerfiles
+
+    artifact "Automated Tests" as Tests
+
+    component "Git" as Git
+
+}
+
+' Representar o ambiente GitHub
+cloud "GitHub" {
+
+    node "GitHub Repository" as Repository
+
+    node "GitHub Actions Runner" as Runner {
+
+        component "Code Quality" as Quality
+
+        component "Backend Tests" as BackendTests
+
+        component "Frontend Tests" as FrontendTests
+
+        component "Security Checks" as Security
+
+        component "Docker Build" as Build
+
+        component "Frontend Build" as FrontendBuild
+
+        component "Terraform Validation" as Validation
+
+        component "Terraform Plan" as Plan
+
+        component "Terraform Apply" as Apply
+
+        component "Deployment Pipeline" as Deploy
+
+        component "Smoke Tests" as Smoke
+
+    }
+
+    component "GitHub OIDC" as OIDC
+
+    component "Production Approval" as Approval
+
+}
+
+' Representar os serviços compartilhados
+cloud "AWS Shared Services" {
+
+    component "AWS IAM Deployment Roles" as IAM
+
+    component "Amazon ECR" as ECR
+
+    storage "Terraform Remote State" as State
+
+    storage "Versioned Build Artifacts" as Artifacts
+
+    component "Amazon CloudWatch" as Monitoring
+
+    component "AWS Budgets" as Budgets
+
+}
+
+' Representar o ambiente de homologação
+cloud "AWS Staging Environment" as Staging {
+
+    node "Staging ECS Services" as StagingECS
+
+    database "Staging PostgreSQL" as StagingDB
+
+    storage "Staging S3" as StagingS3
+
+}
+
+' Representar o ambiente de produção
+cloud "AWS Production Environment" as Production {
+
+    node "Production ECS Services" as ProdECS
+
+    database "Production PostgreSQL" as ProdDB
+
+    storage "Production S3" as ProdS3
+
+    component "Production CloudFront" as CDN
+
+}
+
+' Representar o versionamento
+Code ..> Git
+
+IaC ..> Git
+
+Dockerfiles ..> Git
+
+Tests ..> Git
+
+Git --> Repository : Push / Pull Request
+
+' Representar o acionamento da automação
+Repository --> Runner : Workflow Trigger
+
+' Representar as verificações
+Runner ..> Quality
+
+Runner ..> BackendTests
+
+Runner ..> FrontendTests
+
+Runner ..> Security
+
+Runner ..> Validation
+
+' Representar a construção dos artefatos
+Runner ..> Build
+
+Runner ..> FrontendBuild
+
+Build --> ECR : Publicar imagem versionada
+
+FrontendBuild --> Artifacts : Publicar build
+
+' Representar a autenticação temporária
+Runner --> OIDC : Solicitar identidade
+
+OIDC --> IAM : Federação de identidade
+
+' Representar a infraestrutura como código
+Validation ..> Plan
+
+Plan --> State : Consultar estado remoto
+
+Apply --> State : Atualizar estado remoto
+
+Apply ..> Staging : Provisionar infraestrutura
+
+Apply ..> Production : Provisionar após aprovação
+
+' Representar a implantação em homologação
+Deploy --> StagingECS : Deploy staging
+
+Deploy --> StagingS3 : Publicar frontend
+
+StagingECS ..> ECR : Obter imagem
+
+StagingECS --> StagingDB
+
+Smoke --> StagingECS : Validar aplicação
+
+' Representar a aprovação de produção
+Approval ..> Smoke : Validar resultado
+
+Approval ..> Plan : Revisar mudanças
+
+Deploy ..> Approval : Exigir aprovação
+
+Apply ..> Approval : Exigir aprovação em produção
+
+' Representar a implantação em produção
+Deploy --> ProdECS : Deploy produção
+
+Deploy --> ProdS3 : Publicar frontend
+
+ProdECS ..> ECR : Obter imagem
+
+ProdECS --> ProdDB
+
+CDN --> ProdS3
+
+' Representar o monitoramento
+StagingECS --> Monitoring
+
+ProdECS --> Monitoring
+
+' Documentar a segurança do pipeline
+note right of IAM
+
+    Utilizar credenciais temporárias.
+
+    Separar permissões de staging
+    e produção.
+
+    Aplicar menor privilégio.
+
+end note
+
+' Documentar o controle de versão
+note bottom of ECR
+
+    Promover a mesma imagem validada
+    em staging para produção.
+
+    Identificar versões por digest
+    ou identificador imutável.
+
+end note
+
+@enduml

@@ -1,0 +1,248 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - Arquitetura AWS de Produção
+
+' Representar os usuários
+actor "Usuário Empresarial" as User
+
+node "Navegador Web" as Browser
+
+cloud "AWS Cloud" {
+
+    ' Representar os serviços de entrada
+    component "Amazon Route 53" as DNS
+
+    component "Amazon CloudFront" as CDN
+
+    component "AWS Certificate Manager" as ACM
+
+    ' Representar o armazenamento estático
+    storage "S3 - Frontend Privado" as Frontend
+
+    ' Representar o armazenamento documental
+    storage "S3 - Documentos Privados" as Documents
+
+    ' Representar o registro de imagens
+    component "Amazon ECR" as ECR
+
+    ' Representar as filas independentes
+    queue "SQS - Document Queue" as DocQueue
+
+    queue "SQS - Agent Queue" as AgentQueue
+
+    queue "SQS - Document DLQ" as DocDLQ
+
+    queue "SQS - Agent DLQ" as AgentDLQ
+
+    ' Representar a rede privada
+    node "Virtual Private Cloud - VPC" as VPC {
+
+        ' Representar a entrada pública
+        node "Public Subnets - AZ A / AZ B" {
+
+            component "Application Load Balancer" as ALB
+
+            component "NAT Gateways" as NAT
+
+        }
+
+        ' Representar a execução das aplicações
+        node "Private Application Subnets - AZ A / AZ B" {
+
+            node "Amazon ECS Cluster" as ECS {
+
+                node "FastAPI Service - Fargate" {
+
+                    node "API Task 01" as API1
+
+                    node "API Task 02" as API2
+
+                }
+
+                node "Document Worker Service - Fargate" {
+
+                    node "Document Worker Task" as DocWorker
+
+                }
+
+                node "Agent Worker Service - Fargate" {
+
+                    node "Agent Worker Task" as AgentWorker
+
+                }
+
+            }
+
+        }
+
+        ' Representar o ambiente de dados
+        node "Private Database Subnets" {
+
+            database "Amazon RDS PostgreSQL\nPrimary + pgvector" as DB
+
+            database "RDS Multi-AZ Standby" as Standby
+
+        }
+
+    }
+
+    ' Representar os serviços de segurança
+    component "AWS IAM" as IAM
+
+    component "AWS Secrets Manager" as Secrets
+
+    ' Representar os serviços operacionais
+    component "Amazon CloudWatch" as CloudWatch
+
+    component "AWS Budgets" as Budgets
+
+    component "Application Auto Scaling" as Scaling
+
+}
+
+' Representar os provedores externos
+cloud "External Services" {
+
+    node "LLM Providers" as LLM
+
+    node "Embedding Providers" as Embeddings
+
+    node "Enterprise APIs" as ExternalAPI
+
+    node "MCP Servers" as MCP
+
+}
+
+' Representar o acesso dos usuários
+User --> Browser
+
+Browser ..> DNS : Resolver domínio
+
+Browser --> CDN : HTTPS
+
+' Representar as origens do CloudFront
+CDN --> Frontend : Origin Access Control
+
+CDN --> ALB : HTTPS / API / WebSocket
+
+CDN ..> ACM : Certificado TLS
+
+ALB ..> ACM : Certificado TLS
+
+' Distribuir as requisições
+ALB --> API1 : HTTP interno
+
+ALB --> API2 : HTTP interno
+
+' Representar a persistência
+API1 --> DB : PostgreSQL / TLS
+
+API2 --> DB : PostgreSQL / TLS
+
+DocWorker --> DB : PostgreSQL / TLS
+
+AgentWorker --> DB : PostgreSQL / TLS
+
+DB --> Standby : Replicação gerenciada
+
+' Representar o armazenamento documental
+API1 --> Documents : Arquivos autorizados
+
+API2 --> Documents : Arquivos autorizados
+
+DocWorker --> Documents : Processamento
+
+' Representar a publicação de tarefas
+API1 --> DocQueue : Publicar documentos
+
+API2 --> DocQueue : Publicar documentos
+
+API1 --> AgentQueue : Publicar execuções
+
+API2 --> AgentQueue : Publicar execuções
+
+' Representar o consumo das filas
+DocWorker --> DocQueue : Consumir tarefas
+
+AgentWorker --> AgentQueue : Consumir tarefas
+
+' Representar mensagens com falhas repetidas
+DocQueue --> DocDLQ : Redrive Policy
+
+AgentQueue --> AgentDLQ : Redrive Policy
+
+' Representar a saída para a internet
+API1 --> NAT : Tráfego externo
+
+API2 --> NAT : Tráfego externo
+
+DocWorker --> NAT : Tráfego externo
+
+AgentWorker --> NAT : Tráfego externo
+
+NAT --> LLM : HTTPS
+
+NAT --> Embeddings : HTTPS
+
+NAT --> ExternalAPI : HTTPS
+
+NAT --> MCP : MCP / HTTPS
+
+' Representar a distribuição das imagens
+ECS ..> ECR : Imagens Docker
+
+' Representar as permissões e os segredos
+ECS ..> IAM : Task Roles / Execution Roles
+
+ECS ..> Secrets : Segredos autorizados
+
+' Representar a observabilidade
+API1 --> CloudWatch : Logs e métricas
+
+API2 --> CloudWatch : Logs e métricas
+
+DocWorker --> CloudWatch : Logs e métricas
+
+AgentWorker --> CloudWatch : Logs e métricas
+
+' Representar a escalabilidade
+Scaling ..> ECS : Ajustar quantidade de tasks
+
+Scaling ..> CloudWatch : Métricas
+
+' Documentar o isolamento da rede
+note right of DB
+
+    Banco sem acesso público.
+
+    Acesso restrito aos serviços autorizados.
+
+    Backups e recuperação configurados.
+
+end note
+
+' Documentar a execução dos containers
+note right of ECS
+
+    Backend e workers compartilham
+    os módulos do monólito modular.
+
+    Cada serviço possui seu próprio
+    processo e estratégia de escala.
+
+end note
+
+' Documentar a política de custos
+note right of Budgets
+
+    Monitorar orçamento da conta.
+
+    Configurar alertas de consumo.
+
+    Alertas não representam
+    um limite rígido de gastos.
+
+end note
+
+@enduml
