@@ -1,0 +1,180 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - Integrações Empresariais e MCP
+
+left to right direction
+
+' Representar os consumidores
+component "Módulos Empresariais" as Business
+
+component "Sistema de Agentes" as Agents
+
+' Agrupar os componentes de integração
+package "Integration Module" {
+
+    component "Integration Gateway" as Gateway
+
+    component "Integration Registry" as Registry
+
+    component "Credential Manager" as Credentials
+
+    component "OAuth Service" as OAuth
+
+    component "Webhook Handler" as Webhook
+
+    component "Integration Policy" as Policy
+
+    interface "Integration Provider" as IProvider
+
+}
+
+' Agrupar os adaptadores
+package "API Adapters" {
+
+    component "Gmail Adapter" as Gmail
+
+    component "Drive Adapter" as Drive
+
+    component "Calendar Adapter" as Calendar
+
+    component "Sheets Adapter" as Sheets
+
+    component "ERP Adapter" as ERP
+
+    component "CRM Adapter" as CRM
+
+}
+
+' Agrupar os componentes MCP
+package "MCP Integration" {
+
+    component "MCP Client" as MCPClient
+
+    component "MCP Server Registry" as MCPRegistry
+
+    component "MCP Tool Validator" as MCPValidator
+
+}
+
+' Representar os serviços externos
+package "External Services" {
+
+    component "Gmail API" as GmailAPI
+
+    component "Google Drive API" as DriveAPI
+
+    component "Google Calendar API" as CalendarAPI
+
+    component "Google Sheets API" as SheetsAPI
+
+    component "ERP API" as ERPAPI
+
+    component "CRM API" as CRMAPI
+
+    component "MCP Servers" as MCPServers
+
+    component "External Identity Provider" as IdentityProvider
+
+}
+
+' Representar os módulos de governança
+component "Authorization Module" as Authorization
+
+component "Approval Module" as Approval
+
+component "Audit Module" as Audit
+
+' Representar a infraestrutura
+database "PostgreSQL" as DB
+
+component "Secret Management" as Secrets
+
+queue "Amazon SQS" as Queue
+
+' Conectar os consumidores
+Business ..> Gateway
+
+Agents ..> Gateway
+
+' Representar as dependências do gateway
+Gateway ..> Registry
+
+Gateway ..> Credentials
+
+Gateway ..> Policy
+
+Gateway ..> IProvider
+
+Gateway ..> MCPClient
+
+Gateway ..> Audit
+
+' Representar a segurança das integrações
+Policy ..> Authorization
+
+Policy ..> Approval
+
+Credentials ..> Secrets
+
+Credentials ..> DB
+
+Registry ..> DB
+
+OAuth ..> Credentials
+
+OAuth --> IdentityProvider : OAuth 2.0
+
+' Representar os contratos dos adaptadores
+Gmail ..|> IProvider
+
+Drive ..|> IProvider
+
+Calendar ..|> IProvider
+
+Sheets ..|> IProvider
+
+ERP ..|> IProvider
+
+CRM ..|> IProvider
+
+' Conectar os adaptadores às APIs
+Gmail --> GmailAPI : HTTPS
+
+Drive --> DriveAPI : HTTPS
+
+Calendar --> CalendarAPI : HTTPS
+
+Sheets --> SheetsAPI : HTTPS
+
+ERP --> ERPAPI : HTTPS
+
+CRM --> CRMAPI : HTTPS
+
+' Representar a integração MCP
+MCPClient ..> MCPRegistry
+
+MCPClient ..> MCPValidator
+
+MCPClient ..> Credentials
+
+MCPClient ..> Policy
+
+MCPRegistry ..> DB
+
+MCPValidator ..> Authorization
+
+MCPClient --> MCPServers : MCP
+
+' Representar o recebimento de webhooks
+ERPAPI --> Webhook : Eventos
+
+CRMAPI --> Webhook : Eventos
+
+Webhook ..> Policy
+
+Webhook ..> Audit
+
+Webhook --> Queue : Publicar evento validado
+
+@enduml

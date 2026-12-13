@@ -1,0 +1,191 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - Backend Modular
+
+left to right direction
+
+' Representar a camada de entrada
+component "REST API\nFastAPI" as API
+
+' Agrupar os módulos empresariais
+package "Módulos Empresariais" {
+
+    component "Identity" as Identity
+
+    component "Companies" as Companies
+
+    component "Employees" as Employees
+
+    component "Authorization" as Authorization
+
+    component "Dashboard" as Dashboard
+
+}
+
+' Agrupar os módulos de inteligência artificial
+package "Módulos de IA" {
+
+    component "Documents" as Documents
+
+    component "AI Gateway" as AIGateway
+
+    component "RAG" as RAG
+
+    component "Agents" as Agents
+
+    component "Approvals" as Approvals
+
+}
+
+' Agrupar os módulos de suporte
+package "Módulos de Suporte" {
+
+    component "Integrations" as Integrations
+
+    component "Notifications" as Notifications
+
+    component "Audit" as Audit
+
+    component "Usage" as Usage
+
+}
+
+' Representar os recursos compartilhados
+package "Infraestrutura Compartilhada" {
+
+    component "Persistência" as Persistence
+
+    component "Configurações" as Config
+
+    component "Mensageria" as Messaging
+
+    component "Observabilidade" as Observability
+
+}
+
+' Representar o banco de dados principal
+database "PostgreSQL + pgvector" as DB
+
+' Conectar a API aos módulos
+API ..> Identity
+
+API ..> Companies
+
+API ..> Employees
+
+API ..> Authorization
+
+API ..> Dashboard
+
+API ..> Documents
+
+API ..> RAG
+
+API ..> Agents
+
+API ..> Approvals
+
+API ..> Integrations
+
+API ..> Notifications
+
+API ..> Usage
+
+API ..> Audit
+
+' Representar dependências empresariais
+Employees ..> Companies
+
+Employees ..> Identity
+
+Employees ..> Authorization
+
+Companies ..> Authorization
+
+Dashboard ..> Companies
+
+Dashboard ..> Usage
+
+' Representar dependências documentais
+Documents ..> Authorization
+
+Documents ..> AIGateway
+
+Documents ..> Messaging
+
+RAG ..> Documents
+
+RAG ..> AIGateway
+
+RAG ..> Authorization
+
+' Representar dependências dos agentes
+Agents ..> RAG
+
+Agents ..> AIGateway
+
+Agents ..> Approvals
+
+Agents ..> Integrations
+
+Agents ..> Authorization
+
+Agents ..> Messaging
+
+' Representar governança
+Approvals ..> Authorization
+
+Integrations ..> Authorization
+
+AIGateway ..> Usage
+
+Agents ..> Audit
+
+Approvals ..> Audit
+
+Companies ..> Audit
+
+Employees ..> Audit
+
+' Representar contratos de persistência
+Identity ..> Persistence
+
+Companies ..> Persistence
+
+Employees ..> Persistence
+
+Authorization ..> Persistence
+
+Documents ..> Persistence
+
+RAG ..> Persistence
+
+Agents ..> Persistence
+
+Approvals ..> Persistence
+
+Integrations ..> Persistence
+
+Notifications ..> Persistence
+
+Usage ..> Persistence
+
+Audit ..> Persistence
+
+' Representar dependências técnicas
+Persistence --> DB
+
+Persistence ..> Config
+
+Messaging ..> Config
+
+AIGateway ..> Config
+
+API ..> Observability
+
+Agents ..> Observability
+
+AIGateway ..> Observability
+
+@enduml

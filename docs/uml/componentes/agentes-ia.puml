@@ -1,0 +1,196 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - Sistema de Agentes de IA
+
+left to right direction
+
+' Representar a entrada das solicitações
+component "FastAPI" as API
+
+' Agrupar os componentes de execução
+package "Agent Execution" {
+
+    component "Agent Execution Service" as Execution
+
+    component "Agent Worker" as Worker
+
+    component "LangGraph Runtime" as Runtime
+
+    component "Execution State Manager" as State
+
+    component "Checkpointer" as Checkpointer
+
+    component "Memory Service" as Memory
+
+}
+
+' Agrupar os agentes especializados
+package "Specialized Agents" {
+
+    component "Orchestrator Agent" as Orchestrator
+
+    component "Document Agent" as Document
+
+    component "Administrative Agent" as Administrative
+
+    component "Commercial Agent" as Commercial
+
+    component "Analytical Agent" as Analytical
+
+    component "Supervisor Agent" as Supervisor
+
+}
+
+' Agrupar os componentes de ferramentas
+package "Tool Management" {
+
+    component "Tool Registry" as Registry
+
+    component "Tool Executor" as Executor
+
+    interface "Tool Interface" as ITool
+
+    component "RAG Tool" as RAGTool
+
+    component "Database Tool" as DBTool
+
+    component "Integration Tool" as IntegrationTool
+
+    component "MCP Tool" as MCPTool
+
+}
+
+' Agrupar os componentes de governança
+package "Governance" {
+
+    component "Policy Engine" as Policy
+
+    component "Approval Service" as Approval
+
+    component "Execution Limits" as Limits
+
+    component "Audit Service" as Audit
+
+}
+
+' Representar os módulos utilizados
+component "AI Gateway" as AI
+
+component "RAG Module" as RAG
+
+component "Authorized Data Access" as DataAccess
+
+component "Integration Module" as Integrations
+
+component "MCP Client" as MCP
+
+' Representar a infraestrutura
+database "PostgreSQL" as DB
+
+queue "Amazon SQS" as Queue
+
+' Representar a entrada e distribuição de tarefas
+API ..> Execution
+
+Execution ..> Policy
+
+Execution ..> Limits
+
+Execution ..> State
+
+Execution --> Queue : Publicar tarefa
+
+Worker --> Queue : Consumir tarefa
+
+Worker ..> Runtime
+
+' Representar o gerenciamento de estado
+Runtime ..> State
+
+Runtime ..> Checkpointer
+
+Runtime ..> Memory
+
+State ..> DB
+
+Checkpointer ..> DB
+
+Memory ..> DB
+
+' Representar a orquestração
+Runtime ..> Orchestrator
+
+Runtime ..> Document
+
+Runtime ..> Administrative
+
+Runtime ..> Commercial
+
+Runtime ..> Analytical
+
+Runtime ..> Supervisor
+
+Orchestrator ..> AI
+
+Document ..> AI
+
+Administrative ..> AI
+
+Commercial ..> AI
+
+Analytical ..> AI
+
+Supervisor ..> AI
+
+' Representar o acesso controlado às ferramentas
+Runtime ..> Registry
+
+Runtime ..> Executor
+
+Executor ..> Registry
+
+Executor ..> Policy
+
+Executor ..> Approval
+
+Executor ..> Limits
+
+Executor ..> Audit
+
+Executor ..> ITool
+
+' Representar os contratos das ferramentas
+RAGTool ..|> ITool
+
+DBTool ..|> ITool
+
+IntegrationTool ..|> ITool
+
+MCPTool ..|> ITool
+
+' Conectar as ferramentas aos módulos
+RAGTool ..> RAG
+
+DBTool ..> DataAccess
+
+IntegrationTool ..> Integrations
+
+MCPTool ..> MCP
+
+' Representar a governança
+Approval ..> Policy
+
+Approval ..> DB
+
+Approval ..> Audit
+
+Limits ..> DB
+
+Audit ..> DB
+
+Execution ..> Audit
+
+Runtime ..> Audit
+
+@enduml

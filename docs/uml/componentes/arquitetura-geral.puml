@@ -1,0 +1,147 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do diagrama
+title BusinessFlow AI - Arquitetura Geral de Componentes
+
+' Organizar os componentes horizontalmente
+left to right direction
+
+' Representar os usuários
+actor "Usuário Empresarial" as User
+
+' Representar a aplicação frontend
+package "Frontend" {
+
+    component "Aplicação Web\nReact + TypeScript" as Web
+
+}
+
+' Representar o backend principal
+package "Backend - Monólito Modular" {
+
+    component "REST API\nFastAPI" as API
+
+    component "Comunicação em Tempo Real\nWebSocket" as WS
+
+    component "Módulos Empresariais" as Business
+
+    component "Engenharia de IA" as AI
+
+    component "Sistema de Agentes" as Agents
+
+    component "Integrações Externas" as Integrations
+
+    component "Auditoria e Consumo" as Audit
+
+}
+
+' Representar os processos assíncronos
+package "Processamento Assíncrono" {
+
+    component "Worker de Documentos" as DocWorker
+
+    component "Worker de Agentes" as AgentWorker
+
+}
+
+' Representar os recursos de infraestrutura
+package "Infraestrutura de Dados" {
+
+    database "PostgreSQL + pgvector" as DB
+
+    component "Armazenamento de Arquivos\nAmazon S3" as Storage
+
+    queue "Fila de Mensagens\nAmazon SQS" as Queue
+
+}
+
+' Representar os serviços externos
+package "Serviços Externos" {
+
+    component "Provedores de LLM" as LLM
+
+    component "Provedores de Embeddings" as Embeddings
+
+    component "APIs Empresariais" as ExternalAPI
+
+    component "Servidores MCP" as MCP
+
+}
+
+' Conectar o usuário à aplicação
+User --> Web
+
+' Conectar o frontend ao backend
+Web --> API : HTTPS / REST
+
+Web --> WS : WSS
+
+' Conectar a API aos módulos internos
+API ..> Business
+
+API ..> AI
+
+API ..> Agents
+
+API ..> Integrations
+
+API ..> Audit
+
+' Representar as dependências empresariais
+Business ..> DB
+
+Business ..> Audit
+
+' Representar as dependências da engenharia de IA
+AI ..> DB
+
+AI ..> Storage
+
+AI ..> LLM
+
+AI ..> Embeddings
+
+AI ..> Queue
+
+AI ..> Audit
+
+' Representar as dependências dos agentes
+Agents ..> AI
+
+Agents ..> Integrations
+
+Agents ..> Queue
+
+Agents ..> DB
+
+Agents ..> Audit
+
+' Representar as dependências das integrações
+Integrations ..> ExternalAPI
+
+Integrations ..> MCP
+
+Integrations ..> DB
+
+' Representar o processamento assíncrono
+DocWorker --> Queue : Consumir tarefas
+
+DocWorker ..> AI
+
+DocWorker ..> Storage
+
+DocWorker ..> DB
+
+AgentWorker --> Queue : Consumir tarefas
+
+AgentWorker ..> Agents
+
+AgentWorker ..> DB
+
+' Representar a persistência de auditoria
+Audit ..> DB
+
+' Representar atualizações em tempo real
+WS ..> DB : Consultar estado autorizado
+
+@enduml

@@ -1,0 +1,175 @@
+@startuml arquitetura_businessflow
+
+' Definir o título
+title BusinessFlow AI - Engenharia de Inteligência Artificial
+
+left to right direction
+
+' Representar os consumidores de IA
+component "Chat Empresarial" as Chat
+
+component "Sistema de Agentes" as Agents
+
+' Agrupar os componentes de RAG
+package "RAG Pipeline" {
+
+    component "Query Processor" as Query
+
+    component "Retriever" as Retriever
+
+    component "Reranker" as Reranker
+
+    component "Context Builder" as Context
+
+    component "Citation Builder" as Citations
+
+}
+
+' Agrupar os componentes de processamento documental
+package "Document Ingestion" {
+
+    component "Document Parser" as Parser
+
+    component "Text Normalizer" as Normalizer
+
+    component "Chunking Service" as Chunking
+
+    component "Embedding Service" as Embedding
+
+    component "Document Indexer" as Indexer
+
+}
+
+' Agrupar os componentes do gateway
+package "AI Gateway" {
+
+    component "AI Service" as AIService
+
+    component "Model Router" as Router
+
+    component "Prompt Manager" as Prompts
+
+    component "Policy Validator" as Policies
+
+    component "Output Validator" as Output
+
+    component "Usage Tracker" as Usage
+
+    component "Evaluation Service" as Evaluation
+
+    interface "LLM Provider" as ILLM
+
+    interface "Embedding Provider" as IEmbedding
+
+}
+
+' Representar os adaptadores externos
+package "Provider Adapters" {
+
+    component "OpenAI Adapter" as OpenAI
+
+    component "Anthropic Adapter" as Anthropic
+
+    component "Google Adapter" as Google
+
+    component "Embedding Adapter" as EmbeddingAdapter
+
+}
+
+' Representar os provedores externos
+package "External AI Services" {
+
+    component "OpenAI API" as OpenAIAPI
+
+    component "Anthropic API" as AnthropicAPI
+
+    component "Google API" as GoogleAPI
+
+    component "Embedding API" as EmbeddingAPI
+
+}
+
+' Representar a infraestrutura de dados
+database "PostgreSQL + pgvector" as DB
+
+component "Amazon S3" as Storage
+
+component "Authorization" as Authorization
+
+' Conectar os consumidores
+Chat ..> Query
+
+Agents ..> Query
+
+Chat ..> AIService
+
+Agents ..> AIService
+
+' Representar as dependências do RAG
+Query ..> Retriever
+
+Query ..> Reranker
+
+Query ..> Context
+
+Query ..> AIService
+
+Query ..> Citations
+
+Retriever ..> Authorization
+
+Retriever ..> Embedding
+
+Retriever ..> DB
+
+' Representar o processamento documental
+Parser ..> Storage
+
+Normalizer ..> Parser
+
+Chunking ..> Normalizer
+
+Indexer ..> Chunking
+
+Indexer ..> Embedding
+
+Indexer ..> DB
+
+' Representar o gateway de IA
+AIService ..> Router
+
+AIService ..> Prompts
+
+AIService ..> Policies
+
+AIService ..> Output
+
+AIService ..> Usage
+
+Router ..> ILLM
+
+Embedding ..> IEmbedding
+
+Embedding ..> Usage
+
+Evaluation ..> AIService
+
+' Representar os contratos implementados
+OpenAI ..|> ILLM
+
+Anthropic ..|> ILLM
+
+Google ..|> ILLM
+
+EmbeddingAdapter ..|> IEmbedding
+
+' Conectar os adaptadores aos serviços externos
+OpenAI --> OpenAIAPI : HTTPS
+
+Anthropic --> AnthropicAPI : HTTPS
+
+Google --> GoogleAPI : HTTPS
+
+EmbeddingAdapter --> EmbeddingAPI : HTTPS
+
+@enduml
