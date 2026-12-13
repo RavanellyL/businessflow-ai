@@ -1,0 +1,241 @@
+@startuml BusinessFlow AI
+
+' Definir o título do diagrama
+title BusinessFlow AI - Dependências do MVP
+
+' Organizar os componentes horizontalmente
+left to right direction
+
+' Representar a fundação tecnológica
+package "Fundação Tecnológica" {
+
+    component "Arquitetura" as Architecture
+
+    component "PostgreSQL" as Database
+
+    component "Docker" as Docker
+
+    component "Testes Automatizados" as Tests
+
+}
+
+' Representar a plataforma empresarial
+package "Plataforma Full Stack" {
+
+    component "Empresas" as Companies
+
+    component "Usuários" as Users
+
+    component "Autenticação" as Auth
+
+    component "Multi-tenancy" as Tenancy
+
+    component "Permissões" as Permissions
+
+    component "Auditoria" as Audit
+
+    component "Dashboard" as Dashboard
+
+}
+
+' Representar a engenharia de inteligência artificial
+package "AI Engineering" {
+
+    component "AI Gateway" as Gateway
+
+    component "Documentos" as Documents
+
+    component "Processamento Documental" as Processing
+
+    component "Embeddings" as Embeddings
+
+    component "Banco Vetorial" as VectorDB
+
+    component "Pipeline RAG" as RAG
+
+    component "Avaliação de IA" as Evaluation
+
+    component "Controle de Consumo" as Usage
+
+}
+
+' Representar os agentes
+package "Agentes de IA" {
+
+    component "Agente Documental" as DocAgent
+
+    component "Agente Administrativo" as AdminAgent
+
+    component "Agente Orquestrador" as Orchestrator
+
+    component "Supervisor" as Supervisor
+
+    component "Persistência de Estado" as State
+
+    component "Governança de Ferramentas" as Governance
+
+    component "Aprovação Humana" as Approval
+
+}
+
+' Representar as integrações
+package "Integrações" {
+
+    component "API Externa" as ExternalAPI
+
+    component "MCP Client" as MCPClient
+
+    component "MCP Server" as MCPServer
+
+    component "Credenciais" as Credentials
+
+    component "Tool Executor" as Executor
+
+}
+
+' Representar a infraestrutura
+package "Cloud e DevOps" {
+
+    component "AWS EC2" as EC2
+
+    component "Amazon S3" as S3
+
+    component "HTTPS" as HTTPS
+
+    component "CloudWatch" as Monitoring
+
+    component "GitHub Actions" as CICD
+
+}
+
+' Representar a entrega final
+component "MVP Validado" as MVP
+
+' Dependências da plataforma empresarial
+Companies ..> Architecture
+
+Companies ..> Database
+
+Users ..> Companies
+
+Auth ..> Users
+
+Tenancy ..> Companies
+
+Tenancy ..> Auth
+
+Permissions ..> Tenancy
+
+Audit ..> Permissions
+
+Dashboard ..> Audit
+
+' Dependências da engenharia de IA
+Gateway ..> Permissions
+
+Gateway ..> Usage
+
+Documents ..> Permissions
+
+Processing ..> Documents
+
+Embeddings ..> Processing
+
+VectorDB ..> Database
+
+VectorDB ..> Embeddings
+
+RAG ..> VectorDB
+
+RAG ..> Gateway
+
+RAG ..> Permissions
+
+Evaluation ..> RAG
+
+Usage ..> Database
+
+' Dependências dos agentes
+DocAgent ..> RAG
+
+AdminAgent ..> Gateway
+
+Orchestrator ..> DocAgent
+
+Orchestrator ..> AdminAgent
+
+Orchestrator ..> State
+
+Orchestrator ..> Supervisor
+
+State ..> Database
+
+Supervisor ..> Gateway
+
+Governance ..> Permissions
+
+Governance ..> Usage
+
+Approval ..> Governance
+
+Approval ..> Audit
+
+' Dependências das integrações
+MCPClient ..> MCPServer
+
+MCPClient ..> Credentials
+
+ExternalAPI ..> Credentials
+
+Executor ..> MCPClient
+
+Executor ..> ExternalAPI
+
+Executor ..> Governance
+
+Executor ..> Approval
+
+Orchestrator ..> Executor
+
+' Dependências da infraestrutura
+EC2 ..> Docker
+
+HTTPS ..> EC2
+
+Monitoring ..> EC2
+
+Documents ..> S3
+
+CICD ..> Tests
+
+CICD ..> Docker
+
+' Dependências da entrega final
+MVP ..> Dashboard
+
+MVP ..> Evaluation
+
+MVP ..> Orchestrator
+
+MVP ..> Approval
+
+MVP ..> Executor
+
+MVP ..> HTTPS
+
+MVP ..> Monitoring
+
+MVP ..> Tests
+
+' Documentar a finalidade do diagrama
+note right of MVP
+
+    O MVP depende da validação
+    das funcionalidades essenciais.
+
+    A entrega não representa
+    o encerramento do roadmap.
+
+end note
+
+@enduml
