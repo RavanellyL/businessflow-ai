@@ -1,0 +1,133 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do processo
+title BP-005 - Análise de Propostas Comerciais
+
+' Identificar o solicitante
+|Gestor Empresarial|
+
+start
+
+:Selecionar propostas comerciais;
+
+:Solicitar análise comparativa;
+
+' Validar a solicitação
+|Backend FastAPI|
+
+:Validar identidade e permissões;
+
+:Verificar acesso aos documentos;
+
+:Verificar limites de execução;
+
+if (Solicitação autorizada?) then (Sim)
+
+    :Criar execução multiagente;
+
+    ' Planejar a análise
+    |Agente Orquestrador|
+
+    :Interpretar objetivo empresarial;
+
+    :Definir critérios de comparação;
+
+    :Delegar recuperação documental;
+
+    ' Recuperar as informações
+    |Agente Documental|
+
+    :Consultar documentos via RAG;
+
+    :Extrair informações relevantes;
+
+    :Identificar referências;
+
+    if (Informações suficientes?) then (Sim)
+
+        ' Executar análises independentes
+        fork
+
+            |Agente Comercial|
+
+            :Analisar condições comerciais;
+
+            :Analisar prazos e cláusulas;
+
+            :Identificar riscos comerciais;
+
+        fork again
+
+            |Agente Analítico|
+
+            :Comparar valores;
+
+            :Calcular indicadores;
+
+            :Identificar diferenças relevantes;
+
+        end fork
+
+        ' Consolidar as análises
+        |Agente Orquestrador|
+
+        :Consolidar resultados;
+
+        :Preparar relatório estruturado;
+
+        ' Avaliar o resultado
+        |Agente Supervisor|
+
+        :Verificar consistência;
+
+        :Verificar referências;
+
+        :Identificar limitações;
+
+        if (Resultado aceitável?) then (Sim)
+
+            |Backend FastAPI|
+
+            :Validar estrutura final;
+
+            :Registrar consumo e auditoria;
+
+            |Gestor Empresarial|
+
+            :Receber relatório comparativo;
+
+            :Analisar recomendações;
+
+            :Tomar decisão empresarial;
+
+        else (Não)
+
+            |Backend FastAPI|
+
+            :Registrar resultado insuficiente;
+
+            |Gestor Empresarial|
+
+            :Receber aviso para revisão humana;
+
+        endif
+
+    else (Não)
+
+        |Gestor Empresarial|
+
+        :Receber solicitação de informações adicionais;
+
+    endif
+
+else (Não)
+
+    |Backend FastAPI|
+
+    :Registrar acesso negado;
+
+endif
+
+stop
+
+@enduml

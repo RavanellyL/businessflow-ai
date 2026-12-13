@@ -1,0 +1,119 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do processo
+title BP-007 - Aprovação Humana
+
+' Identificar a operação crítica
+|Sistema de Agentes|
+
+start
+
+:Identificar operação crítica;
+
+:Preparar parâmetros da operação;
+
+' Criar a solicitação
+|Serviço de Aprovação|
+
+:Gerar identificador único;
+
+:Registrar operação solicitada;
+
+:Registrar parâmetros e efeitos esperados;
+
+:Definir prazo de validade;
+
+:Persistir estado pendente;
+
+' Notificar o responsável
+|Sistema de Notificações|
+
+:Notificar gestor autorizado;
+
+' Aguardar a decisão
+|Gestor Empresarial|
+
+:Consultar solicitação;
+
+:Analisar parâmetros e efeitos;
+
+:Registrar decisão quando disponível;
+
+' Validar a decisão
+|Serviço de Aprovação|
+
+if (Prazo expirado?) then (Sim)
+
+    :Registrar estado EXPIRED;
+
+    :Bloquear operação;
+
+else (Não)
+
+    if (Decisão recebida?) then (Sim)
+
+        :Validar identidade do aprovador;
+
+        :Validar autorização do aprovador;
+
+        if (Decisão válida?) then (Sim)
+
+            if (Operação aprovada?) then (Sim)
+
+                :Registrar estado APPROVED;
+
+                ' Revalidar antes de retomar
+                |Sistema de Agentes|
+
+                :Revalidar permissões atuais;
+
+                :Verificar parâmetros aprovados;
+
+                :Verificar limites de execução;
+
+                if (Condições válidas?) then (Sim)
+
+                    :Agendar retomada da execução;
+
+                else (Não)
+
+                    :Bloquear operação;
+
+                    :Solicitar nova aprovação se necessário;
+
+                endif
+
+            else (Não)
+
+                |Serviço de Aprovação|
+
+                :Registrar estado REJECTED;
+
+                :Bloquear operação;
+
+            endif
+
+        else (Não)
+
+            :Registrar tentativa inválida;
+
+            :Manter solicitação pendente;
+
+        endif
+
+    else (Não)
+
+        :Manter solicitação pendente;
+
+    endif
+
+endif
+
+' Registrar o resultado do ciclo de avaliação
+|Serviço de Auditoria|
+
+:Registrar eventos relevantes;
+
+stop
+
+@enduml

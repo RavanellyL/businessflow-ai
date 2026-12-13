@@ -1,0 +1,143 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do processo
+title BP-004 - Automação Administrativa
+
+' Identificar a responsabilidade do gestor
+|Gestor Empresarial|
+
+start
+
+:Solicitar atividade administrativa;
+
+' Identificar a responsabilidade do backend
+|Backend FastAPI|
+
+:Validar identidade e empresa;
+
+:Validar permissões;
+
+:Verificar limites de consumo;
+
+if (Solicitação autorizada?) then (Sim)
+
+    :Criar registro de execução;
+
+    :Publicar tarefa na fila;
+
+    ' Identificar a responsabilidade do orquestrador
+    |Agente Orquestrador|
+
+    :Interpretar solicitação;
+
+    :Definir plano de execução;
+
+    :Delegar atividade administrativa;
+
+    ' Identificar a responsabilidade do agente
+    |Agente Administrativo|
+
+    :Consultar informações autorizadas;
+
+    :Preparar parâmetros da operação;
+
+    :Solicitar utilização de ferramenta;
+
+    ' Identificar a responsabilidade da governança
+    |Tool Executor|
+
+    :Validar ferramenta;
+
+    :Validar parâmetros;
+
+    :Verificar políticas e limites;
+
+    if (Operação permitida?) then (Sim)
+
+        if (Operação crítica?) then (Sim)
+
+            ' Encaminhar para o fluxo de aprovação
+            |Serviço de Aprovação|
+
+            :Criar solicitação de aprovação;
+
+            :Persistir estado WAITING_APPROVAL;
+
+            :Aguardar decisão sem bloquear worker;
+
+            |Gestor Empresarial|
+
+            :Analisar operação;
+
+            :Registrar decisão;
+
+            |Serviço de Aprovação|
+
+            :Validar decisão e validade;
+
+            if (Aprovação válida?) then (Sim)
+
+                :Agendar retomada da execução;
+
+            else (Não)
+
+                :Encerrar sem executar operação;
+
+                stop
+
+            endif
+
+        endif
+
+        ' Revalidar antes de executar
+        |Tool Executor|
+
+        :Revalidar permissões e parâmetros;
+
+        :Verificar idempotência;
+
+        if (Execução autorizada?) then (Sim)
+
+            |Sistema Externo|
+
+            :Executar operação;
+
+            :Retornar resultado;
+
+            |Backend FastAPI|
+
+            :Registrar resultado;
+
+            :Registrar consumo e auditoria;
+
+            |Gestor Empresarial|
+
+            :Consultar resultado da automação;
+
+        else (Não)
+
+            |Backend FastAPI|
+
+            :Bloquear e registrar operação;
+
+        endif
+
+    else (Não)
+
+        |Backend FastAPI|
+
+        :Registrar ferramenta bloqueada;
+
+    endif
+
+else (Não)
+
+    |Backend FastAPI|
+
+    :Registrar solicitação negada;
+
+endif
+
+stop
+
+@enduml

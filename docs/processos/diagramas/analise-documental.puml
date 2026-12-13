@@ -1,0 +1,107 @@
+@startuml arquitetura_businessflow
+
+' Definir o título do processo
+title BP-003 - Pesquisa e Análise Documental
+
+' Identificar a responsabilidade do funcionário
+|Funcionário|
+
+start
+
+:Enviar pergunta empresarial;
+
+' Identificar a responsabilidade do backend
+|Backend FastAPI|
+
+:Validar identidade;
+
+:Validar empresa ativa;
+
+:Validar permissões;
+
+:Verificar limites de consumo;
+
+' Verificar se a solicitação pode continuar
+if (Solicitação autorizada?) then (Sim)
+
+    ' Identificar a responsabilidade do RAG
+    |Pipeline RAG|
+
+    :Processar pergunta;
+
+    :Gerar embedding da consulta;
+
+    :Recuperar fragmentos autorizados;
+
+    :Reordenar resultados relevantes;
+
+    if (Contexto suficiente?) then (Sim)
+
+        :Construir contexto;
+
+        ' Identificar a responsabilidade do gateway
+        |AI Gateway|
+
+        :Selecionar modelo autorizado;
+
+        :Construir prompt;
+
+        :Solicitar resposta ao LLM;
+
+        :Validar estrutura da resposta;
+
+        |Pipeline RAG|
+
+        :Validar referências documentais;
+
+        |Backend FastAPI|
+
+        :Registrar consumo;
+
+        :Registrar desempenho;
+
+        if (Resposta válida?) then (Sim)
+
+            |Funcionário|
+
+            :Receber resposta e fontes;
+
+        else (Não)
+
+            |Backend FastAPI|
+
+            :Registrar falha de validação;
+
+            |Funcionário|
+
+            :Receber mensagem de limitação;
+
+        endif
+
+    else (Não)
+
+        |Backend FastAPI|
+
+        :Registrar consumo realizado;
+
+        |Funcionário|
+
+        :Receber aviso de informação insuficiente;
+
+    endif
+
+else (Não)
+
+    |Backend FastAPI|
+
+    :Registrar acesso negado;
+
+    |Funcionário|
+
+    :Receber mensagem de erro;
+
+endif
+
+stop
+
+@enduml
