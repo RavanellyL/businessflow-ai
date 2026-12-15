@@ -25,6 +25,7 @@ modelos de inteligência artificial e agentes inteligentes.
 - Python
 - FastAPI
 - React
+
 - TypeScript
 - PostgreSQL
 - pgvector
@@ -41,6 +42,31 @@ modelos de inteligência artificial e agentes inteligentes.
 
 Em desenvolvimento — Engenharia de Software.
 
-## Autor
+## Engenharia de Software
 
-Ravanelly de Oliveira Lima
+A etapa inicial de engenharia contempla:
+
+- Visão do produto.
+- Identificação de stakeholders.
+- Requisitos funcionais e não funcionais.
+- Regras de negócio.
+- Atores e casos de uso.
+- Diagramas UML.
+- Modelagem de processos empresariais.
+- Definição do MVP.
+- Product Backlog.
+- Critérios de aceitação.
+- Matriz de rastreabilidade.
+- Gerenciamento de riscos.
+- Controle de mudanças.
+
+### Baseline de Engenharia
+
+A documentação inicial está consolidada
+na baseline engineering-v1.0.
+
+A próxima etapa do projeto é
+Arquitetura de Software.
+
+A validação comercial, a implementação
+e os testes do produto permanecem pendentes.
