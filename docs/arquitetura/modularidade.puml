@@ -1,0 +1,130 @@
+@startuml BusinessFlow AI - Modularidade do Backend
+
+' Definir o título do diagrama
+title BusinessFlow AI - Modularidade do Backend
+
+' Configurar a apresentação
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+' Camada de entrada
+component "FastAPI" as API
+
+' Módulos empresariais
+package "Plataforma Empresarial" {
+
+    component "Identity" as Identity
+    component "Companies" as Companies
+    component "Employees" as Employees
+    component "Authorization" as Auth
+    component "Dashboard" as Dashboard
+
+}
+
+' Módulos de inteligência artificial
+package "AI Engineering" {
+
+    component "Documents" as Documents
+    component "AI Gateway" as AI
+    component "RAG" as RAG
+
+}
+
+' Módulos de agentes
+package "Agentes de IA" {
+
+    component "Agents" as Agents
+    component "Approvals" as Approvals
+
+}
+
+' Módulos de integração
+package "Integracoes" {
+
+    component "Integrations" as Integrations
+    component "Notifications" as Notifications
+
+}
+
+' Módulos de controle operacional
+package "Governanca" {
+
+    component "Audit" as Audit
+    component "Usage" as Usage
+
+}
+
+' Dependências da camada de entrada
+API ..> Identity
+API ..> Companies
+API ..> Employees
+API ..> Dashboard
+API ..> Documents
+API ..> Agents
+API ..> Approvals
+API ..> Integrations
+API ..> Notifications
+
+' Dependências empresariais
+Companies ..> Auth
+Companies ..> Audit
+
+Employees ..> Identity
+Employees ..> Companies
+Employees ..> Auth
+Employees ..> Audit
+
+Dashboard ..> Companies
+Dashboard ..> Usage
+Dashboard ..> Auth
+
+' Dependências de inteligência artificial
+Documents ..> Auth
+Documents ..> AI
+Documents ..> Audit
+
+AI ..> Usage
+
+RAG ..> Documents
+RAG ..> AI
+RAG ..> Auth
+
+' Dependências de agentes
+Agents ..> RAG
+Agents ..> AI
+Agents ..> Approvals
+Agents ..> Integrations
+Agents ..> Auth
+Agents ..> Usage
+Agents ..> Audit
+
+' Dependências de aprovação
+Approvals ..> Auth
+Approvals ..> Audit
+
+' Dependências de integração
+Integrations ..> Auth
+Integrations ..> Approvals
+Integrations ..> Audit
+
+' Registrar as restrições arquiteturais
+note bottom of Agents
+    Utilizar contratos publicos.
+    Respeitar autorizacao.
+    Respeitar limites de consumo.
+    Exigir aprovacao quando necessario.
+end note
+
+note bottom of AI
+    Centralizar a integracao
+    com provedores de IA.
+end note
+
+legend bottom
+    Dependencias funcionais propostas.
+    Infraestrutura omitida neste diagrama.
+    Evitar dependencias circulares.
+endlegend
+
+@enduml
