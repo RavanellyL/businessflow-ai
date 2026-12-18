@@ -1,0 +1,119 @@
+@startuml BusinessFlow AI - Estrategia Arquitetural
+
+' Definir o titulo
+title BusinessFlow AI - Estrategia Arquitetural
+
+' Configurar apresentacao
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+' Representar o frontend
+component "React + TypeScript" as Frontend
+
+' Representar o backend principal
+package "Monolito Modular - FastAPI" {
+
+    package "Plataforma Empresarial" {
+        component "Identity" as Identity
+        component "Companies" as Companies
+        component "Employees" as Employees
+        component "Authorization" as Auth
+    }
+
+    package "AI Engineering" {
+        component "AI Gateway" as AI
+        component "Documents" as Documents
+        component "RAG" as RAG
+    }
+
+    package "Agentes e Integracoes" {
+        component "Agent Orchestrator" as Agents
+        component "Tool Registry" as Tools
+        component "Integration Gateway" as Integrations
+    }
+
+    package "Governanca" {
+        component "Approvals" as Approvals
+        component "Audit" as Audit
+        component "Usage" as Usage
+    }
+}
+
+' Representar processamento assincrono
+queue "Fila de tarefas" as Queue
+
+package "Workers" {
+    component "Document Worker" as DocWorker
+    component "Agent Worker" as AgentWorker
+}
+
+' Representar infraestrutura
+database "PostgreSQL + pgvector" as DB
+
+cloud "Provedores de IA" as LLM
+cloud "APIs e servidores MCP" as External
+
+' Comunicacao com o frontend
+Frontend --> Identity
+Frontend --> Companies
+Frontend --> Documents
+Frontend --> Agents
+
+' Dependencias empresariais
+Companies ..> Auth
+Employees ..> Auth
+
+' Dependencias de IA
+RAG ..> Documents
+RAG ..> AI
+AI ..> Usage
+
+' Dependencias dos agentes
+Agents ..> RAG
+Agents ..> AI
+Agents ..> Approvals
+Agents ..> Tools
+Tools ..> Integrations
+
+' Comunicacao assincrona
+Documents --> Queue : Agendar processamento
+Agents --> Queue : Agendar execucao
+
+Queue --> DocWorker
+Queue --> AgentWorker
+
+' Workers reutilizam contratos internos
+DocWorker ..> Documents
+AgentWorker ..> Agents
+
+' Persistencia e integracoes
+Companies --> DB
+Documents --> DB
+RAG --> DB
+Audit --> DB
+
+AI --> LLM
+Integrations --> External
+
+' Registrar os estilos utilizados
+note right of Documents
+    Pipeline documental.
+end note
+
+note right of Tools
+    Conceitos de plugins.
+end note
+
+note right of Queue
+    Processamento assincrono.
+end note
+
+legend bottom
+    Estilo principal: Monolito modular.
+    Estilos complementares: Pipeline,
+    Camadas, Plugins e Eventos.
+    Visao conceitual simplificada.
+endlegend
+
+@enduml
