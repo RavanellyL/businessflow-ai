@@ -1,0 +1,121 @@
+@startuml BusinessFlow AI - Principios SOLID
+
+' Definir o titulo
+title BusinessFlow AI - Principios SOLID
+
+' Configurar a apresentacao
+top to bottom direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+' Representar os casos de uso
+package "Application" {
+
+    class CreateCompanyUseCase {
+        +execute(company)
+    }
+
+    class AIGateway {
+        +generate(prompt)
+    }
+
+    class AgentOrchestrator {
+        +execute(task)
+    }
+}
+
+' Representar os contratos
+package "Contracts" {
+
+    interface CompanyRepository {
+        +save(company)
+    }
+
+    interface AIProvider {
+        +generate(prompt): str
+    }
+
+    interface DocumentSearchTool {
+        +search(query)
+    }
+
+    interface EmailTool {
+        +send(recipient, message)
+    }
+}
+
+' Representar detalhes de infraestrutura
+package "Infrastructure" {
+
+    class PostgreSQLCompanyRepository
+
+    class InMemoryCompanyRepository
+
+    class OpenAIProvider
+
+    class AnthropicProvider
+
+    class GeminiProvider
+
+    class RAGSearchTool
+
+    class GmailTool
+}
+
+' Casos de uso dependem de contratos
+CreateCompanyUseCase ..> CompanyRepository
+
+AIGateway ..> AIProvider
+
+AgentOrchestrator ..> DocumentSearchTool
+
+' Implementacoes de persistencia
+PostgreSQLCompanyRepository ..|> CompanyRepository
+
+InMemoryCompanyRepository ..|> CompanyRepository
+
+' Implementacoes dos provedores de IA
+OpenAIProvider ..|> AIProvider
+
+AnthropicProvider ..|> AIProvider
+
+GeminiProvider ..|> AIProvider
+
+' Implementacoes das ferramentas
+RAGSearchTool ..|> DocumentSearchTool
+
+GmailTool ..|> EmailTool
+
+' Explicar os principios
+note right of CreateCompanyUseCase
+    SRP:
+    Responsabilidade empresarial.
+end note
+
+note right of AIProvider
+    OCP:
+    Extensao de provedores.
+
+    LSP:
+    Respeito ao contrato.
+end note
+
+note right of DocumentSearchTool
+    ISP:
+    Interface especifica.
+end note
+
+note bottom of CompanyRepository
+    DIP:
+    Dependencia de abstracoes.
+end note
+
+legend bottom
+    S - Responsabilidade unica
+    O - Aberto e fechado
+    L - Substituicao de Liskov
+    I - Segregacao de interfaces
+    D - Inversao de dependencia
+endlegend
+
+@enduml
