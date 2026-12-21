@@ -1,0 +1,163 @@
+@startuml BusinessFlow AI - Monolito Modular
+
+' Definir titulo e apresentacao
+title BusinessFlow AI - Monolito Modular
+
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+' Representar o frontend
+component "React + TypeScript" as Frontend
+
+' Representar a aplicacao principal
+package "Backend - FastAPI" {
+
+    component "API REST" as API
+
+    package "Plataforma Empresarial" {
+        component "Identity" as Identity
+        component "Companies" as Companies
+        component "Employees" as Employees
+        component "Authorization" as Auth
+        component "Dashboard" as Dashboard
+    }
+
+    package "AI Engineering" {
+        component "Documents" as Documents
+        component "AI Gateway" as AI
+        component "RAG" as RAG
+    }
+
+    package "Agentes" {
+        component "Agents" as Agents
+        component "Approvals" as Approvals
+    }
+
+    package "Integracoes" {
+        component "Integrations" as Integrations
+        component "Notifications" as Notifications
+    }
+
+    package "Governanca" {
+        component "Audit" as Audit
+        component "Usage" as Usage
+    }
+
+    component "Unidade de Trabalho" as UOW
+    component "Publicador Outbox" as Publisher
+}
+
+' Representar a persistencia
+database "PostgreSQL + pgvector" as DB
+
+' Representar a mensageria
+queue "Fila de tarefas" as Queue
+
+' Representar os workers
+package "Processamento Assincrono" {
+    component "Document Worker" as DocWorker
+    component "Agent Worker" as AgentWorker
+}
+
+' Representar os provedores externos
+cloud "Provedores de IA" as LLM
+cloud "APIs e MCP" as External
+
+' Comunicacao com a API
+Frontend --> API
+
+API --> Identity
+API --> Companies
+API --> Employees
+API --> Dashboard
+API --> Documents
+API --> Agents
+API --> Approvals
+API --> Integrations
+API --> Notifications
+
+' Dependencias empresariais
+Companies ..> Auth
+Companies ..> Audit
+
+Employees ..> Identity
+Employees ..> Companies
+Employees ..> Auth
+Employees ..> Audit
+
+Dashboard ..> Companies
+Dashboard ..> Usage
+Dashboard ..> Auth
+
+' Dependencias de IA
+Documents ..> Auth
+Documents ..> AI
+Documents ..> Audit
+
+RAG ..> Documents
+RAG ..> AI
+RAG ..> Auth
+
+AI ..> Usage
+
+' Dependencias dos agentes
+Agents ..> RAG
+Agents ..> AI
+Agents ..> Approvals
+Agents ..> Integrations
+Agents ..> Auth
+Agents ..> Usage
+Agents ..> Audit
+
+' Governanca
+Approvals ..> Auth
+Approvals ..> Audit
+
+Integrations ..> Auth
+Integrations ..> Approvals
+Integrations ..> Audit
+
+' Persistencia transacional simplificada
+Companies ..> UOW
+Documents ..> UOW
+Agents ..> UOW
+
+UOW --> DB : Dados e Outbox
+
+' Publicacao de mensagens
+Publisher --> DB : Ler Outbox
+Publisher --> Queue : Publicar tarefas
+
+' Processamento independente
+Queue --> DocWorker
+Queue --> AgentWorker
+
+DocWorker ..> Documents : Contrato interno
+AgentWorker ..> Agents : Contrato interno
+
+' Integracoes externas
+AI --> LLM
+Integrations --> External
+
+note right of Agents
+    Autorizacao.
+    Limites de consumo.
+    Aprovacao humana.
+    Auditoria.
+end note
+
+note bottom of DB
+    Propriedade logica dos dados.
+    Isolamento empresarial.
+    Transacoes locais.
+end note
+
+legend bottom
+    Monolito modular como estilo principal.
+    Workers podem executar separadamente.
+    Dependencias representam contratos logicos.
+    Visao arquitetural simplificada.
+endlegend
+
+@enduml
