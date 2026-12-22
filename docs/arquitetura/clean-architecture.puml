@@ -1,0 +1,121 @@
+@startuml BusinessFlow AI - Clean Architecture
+
+' Definir titulo do diagrama
+title BusinessFlow AI - Clean Architecture
+
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+' Representar o usuario e frontend
+actor "Usuario" as User
+
+component "React + TypeScript" as Frontend
+
+' Representar o modulo empresarial
+package "Modulo Companies" {
+
+    ' Camada de apresentacao
+    package "Presentation" {
+
+        component "Company Router" as Router
+        component "HTTP Schemas" as Schemas
+    }
+
+    ' Camada de aplicacao
+    package "Application" {
+
+        component "CreateCompanyUseCase" as UseCase
+
+        interface "CompanyRepository" as Repository
+
+        component "DTOs" as DTO
+    }
+
+    ' Camada de dominio
+    package "Domain" {
+
+        component "Company Entity" as Company
+
+        component "Domain Rules" as Rules
+    }
+
+    ' Camada de infraestrutura
+    package "Infrastructure" {
+
+        component "PostgreSQL Repository" as PostgresRepo
+
+        component "InMemory Repository" as MemoryRepo
+
+        component "ORM Models" as ORM
+    }
+
+    ' Composicao das dependencias
+    component "Composition Root" as Composition
+}
+
+' Representar tecnologias externas
+database "PostgreSQL" as DB
+
+' Fluxo de entrada
+User --> Frontend
+Frontend --> Router : HTTP
+
+' Dependencias da apresentacao
+Router ..> Schemas
+Router ..> UseCase
+Router ..> DTO
+
+' Dependencias da aplicacao
+UseCase ..> Company
+UseCase ..> Repository
+UseCase ..> DTO
+
+' Dependencias internas do dominio
+Company ..> Rules
+
+' Implementacoes dos contratos
+PostgresRepo ..|> Repository
+MemoryRepo ..|> Repository
+
+' Dependencias da infraestrutura
+PostgresRepo ..> Company
+MemoryRepo ..> Company
+PostgresRepo ..> ORM
+
+' Comunicacao com o banco
+PostgresRepo --> DB
+
+' Composicao das dependencias
+Composition ..> UseCase
+Composition ..> PostgresRepo
+Composition ..> MemoryRepo
+
+note right of Company
+    Entidades.
+    Regras empresariais.
+    Independencia tecnologica.
+end note
+
+note right of UseCase
+    Coordenacao empresarial.
+    Dependencia de contratos.
+end note
+
+note bottom of Repository
+    Inversao de dependencia.
+    Substituicao de implementacoes.
+end note
+
+legend bottom
+    Dependencias internas apontam
+    para as politicas da aplicacao
+    e do dominio.
+
+    Composition Root conecta
+    implementacoes concretas.
+
+    Diagrama arquitetural simplificado.
+endlegend
+
+@enduml
